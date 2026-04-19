@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}{% if selected_cat %}{{ selected_cat }}{% elif query %}Search: {{ query }}{% else %}All Products{% endif %} – BuildMart{% endblock %}
+{% block extra_head %}
+<style>
+  .products-layout { display:grid; grid-template-columns:260px 1fr; gap:28px; padding:32px 0; max-width:1280px; margin:0 auto; padding:32px 20px; }
+  /* FILTERS */
+  .filters { background:#fff; border-radius:12px; border:1px solid #e8e4de; padding:24px; height:fit-content; position:sticky; top:80px; }
+  .filter-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid #eee; }
+  .filter-section { margin-bottom:24px; }
+  .filter-section h4 { font-size:.85rem; font-weight:700; color:var(--gray); text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px; }
+  .filter-section label { display:flex; align-items:center; gap:8px; font-size:.88rem; padding:5px 0; cursor:pointer; color:var(--dark); }
+  .filter-section label:hover { color:var(--orange); }
+  .filter-section input[type=checkbox] { accent-color:var(--orange); width:14px; height:14px; }
+  .price-inputs { display:flex; gap:8px; }
+  .price-inputs input { flex:1; padding:7px 10px; border:1.5px solid #ddd; border-radius:6px; font-size:.85rem; font-family:inherit; }
+  .price-inputs input:focus { outline:none; border-color:var(--orange); }
+  .apply-btn { width:100%; background:var(--dark); color:#fff; border:none; padding:10px; border-radius:6px; font-family:inherit; font-size:.88rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .apply-btn:hover { background:var(--orange); }
+  /* RESULTS */
+  .results-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
+  .results-count { font-size:.9rem; color:var(--gray); }
+  .results-count strong { color:var(--dark); }
+  .sort-select { padding:8px 14px; border:1.5px solid #ddd; border-radius:6px; font-family:inherit; font-size:.88rem; cursor:pointer; }
+  .sort-select:focus { outline:none; border-color:var(--orange); }
+  .product-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:18px; }
+  .product-card { background:#fff; border-radius:12px; border:1px solid #e8e4de; overflow:hidden; transition:all .25s; display:flex; flex-direction:column; }
+  .product-card:hover { box-shadow:0 10px 28px rgba(0,0,0,.1); transform:translateY(-3px); border-color:transparent; }
+  .product-card .img-area { background:var(--cream); display:flex; align-items:center; justify-content:center; font-size:3.5rem; padding:24px; aspect-ratio:1; }
+  .product-card .body { padding:14px; flex:1; display:flex; flex-direction:column; gap:5px; }
+  .product-card .brand { font-size:.72rem; color:var(--gray); text-transform:uppercase; letter-spacing:.05em; }
+  .product-card .name { font-weight:700; font-size:.88rem; line-height:1.4; color:var(--dark); }
+  .product-card .unit { font-size:.76rem; color:var(--gray); }
+  .product-card .price { font-family:'Syne',sans-serif; font-size:1.05rem; font-weight:800; color:var(--dark); margin-top:auto; padding-top:6px; }
+  .product-card .rating-row { display:flex; align-items:center; gap:5px; font-size:.78rem; color:var(--gray); }
+  .product-card .add-btn { width:100%; background:var(--dark); color:#fff; border:none; padding:9px; border-radius:0 0 12px 12px; font-family:inherit; font-size:.85rem; font-weight:600; cursor:pointer; transition:background .2s; margin-top:auto; }
+  .product-card .add-btn:hover { background:var(--orange); }
+  .empty-state { text-align:center; padding:80px 20px; color:var(--gray); }
+  .empty-state .ico { font-size:4rem; margin-bottom:16px; }
+  .empty-state h3 { font-family:'Syne',sans-serif; font-size:1.3rem; color:var(--dark); margin-bottom:8px; }
+  .tag { display:inline-block; padding:2px 7px; border-radius:99px; font-size:.7rem; font-weight:600; text-transform:uppercase; }
+  .tag-orange { background:#FFF1E6; color:var(--orange); }
+  .breadcrumb { font-size:.82rem; color:var(--gray); padding:12px 20px; max-width:1280px; margin:0 auto; }
+  .breadcrumb a { color:var(--orange); }
+  @media(max-width:900px){ .products-layout{grid-template-columns:1fr} .filters{position:static} }
+</style>
+{% endblock %}
+{% block content %}
+
+<div class="breadcrumb container">
+  <a href="/">Home</a> › <a href="/products">All Products</a>
+  {% if selected_cat %} › {{ selected_cat }}{% endif %}
+  {% if query %} › Search: "{{ query }}"{% endif %}
+</div>
+
+<div class="products-layout">
+  <!-- FILTERS -->
+  <aside class="filters">
+    <div class="filter-title">🎛️ Filters</div>
+    <div class="filter-section">
+      <h4>Category</h4>
+      {% for cat in categories %}
+      <label>
+        <input type="checkbox" class="cat-filter" value="{{ cat }}" {% if selected_cat==cat %}checked{% endif %} onchange="applyFilters()">
+        {{ cat }}
+      </label>
+      {% endfor %}
+    </div>
+    <div class="filter-section">
+      <h4>Price Range (₹)</h4>
+      <div class="price-inputs">
+        <input type="number" id="minp" placeholder="Min" value="{{ request.args.get('minp','') }}" />
+        <input type="number" id="maxp" placeholder="Max" value="{{ request.args.get('maxp','') }}" />
+      </div>
+      <button class="apply-btn" onclick="applyFilters()">Apply Filters</button>
+    </div>
+    <div class="filter-section">
+      <h4>Availability</h4>
+      <label><input type="checkbox" checked> In Stock</label>
+    </div>
+    <div style="margin-top:12px">
+      <a href="/products" style="font-size:.82rem;color:var(--orange)">✕ Clear all filters</a>
+    </div>
+  </aside>
+
+  <!-- RESULTS -->
+  <div>
+    <div class="results-header">
+      <div class="results-count">
+        Showing <strong>{{ products|length }}</strong> products
+        {% if selected_cat %}in <strong>{{ selected_cat }}</strong>{% endif %}
+        {% if query %}for "<strong>{{ query }}</strong>"{% endif %}
+      </div>
+      <select class="sort-select" onchange="applySort(this.value)">
+        <option value="" {% if sort=='' %}selected{% endif %}>Sort: Relevance</option>
+        <option value="price_asc" {% if sort=='price_asc' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc" {% if sort=='price_desc' %}selected{% endif %}>Price: High to Low</option>
+        <option value="rating" {% if sort=='rating' %}selected{% endif %}>Top Rated</option>
+      </select>
+    </div>
+
+    {% if products %}
+    <div class="product-grid">
+      {% for p in products %}
+      <div class="product-card">
+        <a href="/product/{{ p.id }}"><div class="img-area">{{ p.img }}</div></a>
+        <div class="body">
+          <div class="brand">{{ p.brand }}</div>
+          <a href="/product/{{ p.id }}"><div class="name">{{ p.name }}</div></a>
+          <div class="unit">{{ p.unit }}</div>
+          {% if p.tags %}<div>{% for t in p.tags %}<span class="tag tag-orange">{{ t }}</span> {% endfor %}</div>{% endif %}
+          <div class="rating-row"><span class="stars">★</span> {{ p.rating }} ({{ p.reviews }} reviews)</div>
+          <div class="price">₹{{ '{:,.0f}'.format(p.price) }}</div>
+        </div>
+        <button class="add-btn" onclick="addToCart('{{ p.id }}')">+ Add to Cart</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="ico">🔍</div>
+      <h3>No products found</h3>
+      <p>Try adjusting your filters or search term.</p>
+      <a href="/products" class="btn btn-primary" style="margin-top:16px">Browse All Products</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+function applyFilters() {
+  const cats = [...document.querySelectorAll('.cat-filter:checked')].map(x=>x.value);
+  const minp = document.getElementById('minp').value;
+  const maxp = document.getElementById('maxp').value;
+  const q    = new URLSearchParams(location.search).get('q') || '';
+  const sort = new URLSearchParams(location.search).get('sort') || '';
+  let url = '/products?';
+  if (cats.length===1) url += `category=${encodeURIComponent(cats[0])}&`;
+  if (q) url += `q=${encodeURIComponent(q)}&`;
+  if (sort) url += `sort=${sort}&`;
+  if (minp) url += `minp=${minp}&`;
+  if (maxp) url += `maxp=${maxp}&`;
+  location.href = url;
+}
+function applySort(val) {
+  const params = new URLSearchParams(location.search);
+  params.set('sort', val);
+  location.href = '/products?' + params.toString();
+}
+</script>
+{% endblock %}

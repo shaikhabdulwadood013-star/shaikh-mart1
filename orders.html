@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}My Orders – BuildMart{% endblock %}
+{% block extra_head %}
+<style>
+  .orders-wrap { max-width:900px; margin:0 auto; padding:32px 20px; }
+  h2 { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:800; margin-bottom:28px; }
+  .order-card { background:#fff; border-radius:14px; border:1px solid #e8e4de; margin-bottom:18px; overflow:hidden; transition:box-shadow .2s; }
+  .order-card:hover { box-shadow:var(--shadow); }
+  .order-header { display:flex; align-items:center; gap:16px; padding:16px 20px; background:#faf7f3; border-bottom:1px solid #eee; flex-wrap:wrap; }
+  .order-id { font-family:'Syne',sans-serif; font-weight:800; color:var(--orange); font-size:.95rem; }
+  .status-badge { background:#DCFCE7; color:#16A34A; padding:3px 12px; border-radius:99px; font-size:.78rem; font-weight:700; }
+  .order-meta { font-size:.8rem; color:var(--gray); margin-left:auto; }
+  .order-items { padding:16px 20px; display:flex; flex-wrap:wrap; gap:12px; }
+  .order-item-thumb { display:flex; align-items:center; gap:8px; background:var(--cream); border-radius:8px; padding:8px 12px; font-size:.82rem; }
+  .order-item-thumb .em { font-size:1.4rem; }
+  .order-footer { display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-top:1px solid #eee; }
+  .order-total { font-family:'Syne',sans-serif; font-weight:800; font-size:1rem; }
+  .empty-state { text-align:center; padding:80px 20px; }
+  .empty-state .ico { font-size:4rem; margin-bottom:16px; }
+  .empty-state h3 { font-family:'Syne',sans-serif; font-size:1.3rem; margin-bottom:8px; }
+  .empty-state p { color:var(--gray); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="orders-wrap">
+  <h2>📦 My Orders</h2>
+  {% if orders %}
+  {% for o in orders %}
+  <div class="order-card">
+    <div class="order-header">
+      <span class="order-id">#{{ o.id }}</span>
+      <span class="status-badge">✅ {{ o.status }}</span>
+      <span style="font-size:.82rem;color:var(--gray)">{{ o.payment }}</span>
+      <span class="order-meta">📅 {{ o.date }}</span>
+    </div>
+    <div class="order-items">
+      {% for item in o.items %}
+      <div class="order-item-thumb">
+        <span class="em">{{ item.img }}</span>
+        <span>{{ item.name }} ×{{ item.qty }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="order-footer">
+      <div style="font-size:.82rem;color:var(--gray)">📍 {{ o.address[:60] }}{% if o.address|length > 60 %}...{% endif %}</div>
+      <div class="order-total">₹{{ '{:,.0f}'.format(o.total) }}</div>
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <div class="ico">📦</div>
+    <h3>No orders yet</h3>
+    <p>Start shopping for construction materials!</p>
+    <a href="/products" class="btn btn-primary" style="margin-top:16px">Shop Now</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

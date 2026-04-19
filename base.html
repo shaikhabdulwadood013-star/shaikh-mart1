@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}BuildMart – India's Construction SuperStore{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --orange:  #E85D04;
+      --orange2: #F48C06;
+      --dark:    #0D0D0D;
+      --dark2:   #1A1A1A;
+      --dark3:   #242424;
+      --gray:    #6B6B6B;
+      --lgray:   #E8E4DE;
+      --cream:   #F5F0E8;
+      --white:   #FFFFFF;
+      --green:   #22C55E;
+      --red:     #EF4444;
+      --radius:  8px;
+      --shadow:  0 2px 16px rgba(0,0,0,.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--dark); }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+
+    /* ── TOPBAR ── */
+    .topbar { background: var(--dark); color: #aaa; font-size: .78rem; padding: 6px 0; }
+    .topbar .container { display: flex; justify-content: space-between; align-items: center; }
+    .topbar a { color: #aaa; }
+    .topbar a:hover { color: var(--orange); }
+
+    /* ── NAVBAR ── */
+    nav { background: var(--dark2); position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 12px rgba(0,0,0,.4); }
+    .nav-inner { display: flex; align-items: center; gap: 16px; padding: 12px 20px; max-width: 1280px; margin: 0 auto; }
+    .logo { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--white); white-space: nowrap; }
+    .logo span { color: var(--orange); }
+    .search-wrap { flex: 1; display: flex; gap: 0; position: relative; }
+    .search-wrap input { flex: 1; padding: 10px 16px; border: 2px solid transparent; border-radius: var(--radius) 0 0 var(--radius); font-size: .95rem; background: var(--cream); outline: none; font-family: inherit; }
+    .search-wrap input:focus { border-color: var(--orange); }
+    .search-wrap button { background: var(--orange); color: #fff; border: none; padding: 0 22px; border-radius: 0 var(--radius) var(--radius) 0; cursor: pointer; font-size: 1rem; transition: background .2s; }
+    .search-wrap button:hover { background: var(--orange2); }
+    #search-dropdown { position: absolute; top: 100%; left: 0; right: 48px; background: #fff; border: 1px solid #ddd; border-top: none; border-radius: 0 0 var(--radius) var(--radius); display: none; z-index: 200; box-shadow: var(--shadow); }
+    #search-dropdown .sd-item { display: flex; align-items: center; gap: 12px; padding: 10px 16px; cursor: pointer; font-size: .9rem; }
+    #search-dropdown .sd-item:hover { background: var(--cream); }
+    #search-dropdown .sd-item .em { font-size: 1.4rem; }
+    .nav-actions { display: flex; align-items: center; gap: 14px; }
+    .nav-btn { background: none; border: 1.5px solid #555; color: #ddd; border-radius: var(--radius); padding: 8px 14px; font-size: .85rem; cursor: pointer; font-family: inherit; transition: all .2s; white-space: nowrap; }
+    .nav-btn:hover { border-color: var(--orange); color: var(--orange); }
+    .cart-btn { background: var(--orange); border: none; color: #fff; border-radius: var(--radius); padding: 8px 16px; font-size: .9rem; cursor: pointer; font-family: inherit; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: background .2s; white-space: nowrap; }
+    .cart-btn:hover { background: var(--orange2); }
+    .cart-count { background: #fff; color: var(--orange); border-radius: 50%; width: 20px; height: 20px; font-size: .75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+    /* ── CATEGORY NAV ── */
+    .cat-nav { background: var(--dark3); border-bottom: 1px solid #333; overflow-x: auto; scrollbar-width: none; }
+    .cat-nav::-webkit-scrollbar { display: none; }
+    .cat-nav ul { list-style: none; display: flex; gap: 0; max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+    .cat-nav ul li a { display: block; padding: 10px 16px; color: #bbb; font-size: .85rem; white-space: nowrap; transition: color .2s; font-weight: 500; border-bottom: 2px solid transparent; }
+    .cat-nav ul li a:hover, .cat-nav ul li a.active { color: var(--orange); border-bottom-color: var(--orange); }
+
+    /* ── TOAST ── */
+    #toast { position: fixed; bottom: 30px; right: 30px; background: var(--dark); color: #fff; padding: 14px 24px; border-radius: var(--radius); font-size: .9rem; z-index: 9999; opacity: 0; transform: translateY(20px); transition: all .3s; pointer-events: none; border-left: 4px solid var(--green); }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.error { border-left-color: var(--red); }
+
+    /* ── FOOTER ── */
+    footer { background: var(--dark); color: #aaa; margin-top: 60px; }
+    .footer-top { max-width: 1280px; margin: 0 auto; padding: 48px 20px 32px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+    .footer-brand .logo { font-size: 1.8rem; margin-bottom: 12px; display: block; }
+    .footer-brand p { font-size: .88rem; line-height: 1.7; max-width: 280px; }
+    .footer-col h4 { color: #fff; font-family: 'Syne', sans-serif; margin-bottom: 16px; font-size: .95rem; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .footer-col ul li a { font-size: .88rem; color: #aaa; transition: color .2s; }
+    .footer-col ul li a:hover { color: var(--orange); }
+    .footer-bottom { border-top: 1px solid #2a2a2a; max-width: 1280px; margin: 0 auto; padding: 20px 20px; display: flex; justify-content: space-between; font-size: .82rem; }
+    .badge-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .badge { background: #1e1e1e; border: 1px solid #333; border-radius: 4px; padding: 4px 10px; font-size: .75rem; color: #888; }
+
+    /* ── UTILITY ── */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 22px; border-radius: var(--radius); font-family: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; border: none; transition: all .2s; }
+    .btn-primary { background: var(--orange); color: #fff; }
+    .btn-primary:hover { background: var(--orange2); }
+    .btn-outline { background: transparent; color: var(--orange); border: 1.5px solid var(--orange); }
+    .btn-outline:hover { background: var(--orange); color: #fff; }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-dark:hover { background: #222; }
+    .stars { color: #F59E0B; font-size: .85rem; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .tag-orange { background: #FFF1E6; color: var(--orange); }
+    .tag-green { background: #DCFCE7; color: #16A34A; }
+    .tag-blue { background: #DBEAFE; color: #1D4ED8; }
+    .section-title { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+    .section-title::after { content: ''; flex: 1; height: 2px; background: linear-gradient(to right, #e5e0d8, transparent); }
+    @media (max-width: 768px) {
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .footer-col:first-child { grid-column: 1/-1; }
+      .nav-btn { display: none; }
+    }
+    @media (max-width: 480px) {
+      .footer-top { grid-template-columns: 1fr; }
+      .logo { font-size: 1.3rem; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="container">
+    <span>🏗️ Free delivery on orders above ₹10,000 | Pan-India Delivery | GST Invoice Available</span>
+    <span><a href="/orders">My Orders</a> &nbsp;|&nbsp; <a href="#">Help</a> &nbsp;|&nbsp; 📞 1800-123-4567</span>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="logo">Build<span>Mart</span></a>
+    <div class="search-wrap">
+      <input type="text" id="search-input" placeholder="Search cement, TMT bars, tiles, pipes..." autocomplete="off" />
+      <button onclick="doSearch()">🔍</button>
+      <div id="search-dropdown"></div>
+    </div>
+    <div class="nav-actions">
+      <a href="/orders"><button class="nav-btn">📦 Orders</button></a>
+      <a href="/cart">
+        <button class="cart-btn">
+          🛒 Cart
+          <span class="cart-count" id="cart-count-badge">{{ cart_count }}</span>
+        </button>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- CATEGORY NAV -->
+<div class="cat-nav">
+  <ul>
+    <li><a href="/products" {% if not request.args.get('category') and request.endpoint=='products' %}class="active"{% endif %}>All Materials</a></li>
+    {% for cat in categories %}
+    <li><a href="/products?category={{ cat | urlencode }}" {% if request.args.get('category')==cat %}class="active"{% endif %}>{{ cat }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+
+<!-- MAIN -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand footer-col">
+      <span class="logo">Build<span style="color:var(--orange)">Mart</span></span>
+      <p>India's largest online marketplace for construction materials. Quality products, competitive prices, reliable delivery across India.</p>
+      <div class="badge-row">
+        <span class="badge">🏆 ISO 9001:2015</span>
+        <span class="badge">✅ BIS Certified</span>
+        <span class="badge">🔒 Secure Payments</span>
+        <span class="badge">🚚 Pan-India</span>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <ul>
+        {% for cat in categories[:5] %}
+        <li><a href="/products?category={{ cat | urlencode }}">{{ cat }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Customer Service</h4>
+      <ul>
+        <li><a href="#">Track Order</a></li>
+        <li><a href="#">Return Policy</a></li>
+        <li><a href="#">Bulk Orders</a></li>
+        <li><a href="#">Project Estimation</a></li>
+        <li><a href="#">Site Delivery</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Sell on BuildMart</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 BuildMart Technologies Pvt. Ltd. All rights reserved.</span>
+    <span>Made with 🧱 for India's builders</span>
+  </div>
+</footer>
+
+<script>
+// ── Search autocomplete ──
+const searchInput = document.getElementById('search-input');
+const dropdown    = document.getElementById('search-dropdown');
+let debounce;
+searchInput.addEventListener('input', () => {
+  clearTimeout(debounce);
+  const q = searchInput.value.trim();
+  if (q.length < 2) { dropdown.style.display='none'; return; }
+  debounce = setTimeout(async () => {
+    const res  = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    if (!data.length) { dropdown.style.display='none'; return; }
+    dropdown.innerHTML = data.map(p =>
+      `<div class="sd-item" onclick="location.href='/product/${p.id}'">
+        <span class="em">${p.img}</span>
+        <div><div style="font-weight:600">${p.name}</div>
+        <div style="font-size:.78rem;color:#888">${p.category} · ₹${p.price.toLocaleString('en-IN')}</div></div>
+      </div>`).join('');
+    dropdown.style.display = 'block';
+  }, 250);
+});
+document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) dropdown.style.display='none'; });
+
+function doSearch() {
+  const q = searchInput.value.trim();
+  if (q) location.href = `/products?q=${encodeURIComponent(q)}`;
+}
+searchInput.addEventListener('keydown', e => { if (e.key==='Enter') doSearch(); });
+
+// ── Toast ──
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (type ? ' '+type : '');
+  setTimeout(() => t.className = '', 3000);
+}
+
+// ── Add to cart ──
+async function addToCart(pid, qty=1) {
+  const res  = await fetch('/api/cart/add', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({product_id:pid,qty}) });
+  const data = await res.json();
+  if (data.success) {
+    document.getElementById('cart-count-badge').textContent = data.cart_count;
+    showToast('✅ ' + data.message);
+  } else {
+    showToast(data.message, 'error');
+  }
+}
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

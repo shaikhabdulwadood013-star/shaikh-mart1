@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed! – BuildMart{% endblock %}
+{% block extra_head %}
+<style>
+  .success-wrap { max-width:700px; margin:60px auto; padding:0 20px; text-align:center; }
+  .success-icon { font-size:5rem; margin-bottom:16px; animation:pop .5s ease; }
+  @keyframes pop { 0%{transform:scale(.3);opacity:0} 70%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+  h1 { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--dark); margin-bottom:8px; }
+  .sub { color:var(--gray); font-size:1rem; margin-bottom:32px; }
+  .order-card { background:#fff; border-radius:16px; border:1px solid #e8e4de; padding:28px; text-align:left; }
+  .order-id { font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:800; color:var(--orange); }
+  .info-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #f0ece5; font-size:.9rem; }
+  .info-row:last-child { border-bottom:none; }
+  .info-row strong { color:var(--gray); }
+  .steps { display:flex; justify-content:space-between; margin-top:28px; position:relative; }
+  .steps::before { content:''; position:absolute; top:16px; left:10%; right:10%; height:2px; background:var(--green); }
+  .step { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.78rem; color:var(--gray); z-index:1; }
+  .step .dot { width:32px; height:32px; border-radius:50%; background:var(--green); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.9rem; }
+  .btn-row { display:flex; gap:14px; margin-top:28px; justify-content:center; flex-wrap:wrap; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="success-wrap">
+  <div class="success-icon">🎉</div>
+  <h1>Order Confirmed!</h1>
+  <p class="sub">Your construction materials will be delivered to your site. You'll receive updates via SMS.</p>
+  {% if order %}
+  <div class="order-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:8px">
+      <div class="order-id">Order #{{ order.id }}</div>
+      <span style="background:#DCFCE7;color:#16A34A;padding:4px 14px;border-radius:99px;font-size:.82rem;font-weight:700">✅ {{ order.status }}</span>
+    </div>
+    <div class="info-row"><strong>Date</strong><span>{{ order.date }}</span></div>
+    <div class="info-row"><strong>Deliver To</strong><span>{{ order.name }} – {{ order.phone }}</span></div>
+    <div class="info-row"><strong>Address</strong><span style="text-align:right;max-width:60%">{{ order.address }}</span></div>
+    <div class="info-row"><strong>Payment</strong><span>{{ order.payment }}</span></div>
+    <div class="info-row"><strong>Items</strong><span>{{ order.items|length }} product(s)</span></div>
+    <div class="info-row"><strong>Total</strong><span style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:800">₹{{ '{:,.0f}'.format(order.total) }}</span></div>
+    <div class="steps">
+      <div class="step"><div class="dot">✅</div><span>Confirmed</span></div>
+      <div class="step"><div class="dot">📦</div><span>Packing</span></div>
+      <div class="step"><div class="dot">🚚</div><span>Dispatched</span></div>
+      <div class="step"><div class="dot">🏗️</div><span>Delivered</span></div>
+    </div>
+  </div>
+  {% endif %}
+  <div class="btn-row">
+    <a href="/orders" class="btn btn-dark">📦 View All Orders</a>
+    <a href="/" class="btn btn-primary">🛒 Continue Shopping</a>
+  </div>
+</div>
+{% endblock %}

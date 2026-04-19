@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Checkout – BuildMart{% endblock %}
+{% block extra_head %}
+<style>
+  .checkout-wrap { max-width:1100px; margin:0 auto; padding:32px 20px; display:grid; grid-template-columns:1fr 380px; gap:28px; align-items:start; }
+  h2 { font-family:'Syne',sans-serif; font-size:1.4rem; font-weight:800; margin-bottom:24px; }
+  .section-card { background:#fff; border-radius:14px; border:1px solid #e8e4de; padding:24px; margin-bottom:20px; }
+  .section-card h3 { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid #eee; display:flex; align-items:center; gap:8px; }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .form-group { display:flex; flex-direction:column; gap:5px; }
+  .form-group.full { grid-column:1/-1; }
+  label { font-size:.82rem; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:.04em; }
+  input, select, textarea { padding:10px 14px; border:1.5px solid #ddd; border-radius:8px; font-family:inherit; font-size:.9rem; transition:border-color .2s; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--orange); }
+  textarea { resize:vertical; min-height:80px; }
+  .payment-options { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .pay-opt { border:1.5px solid #ddd; border-radius:10px; padding:14px 16px; cursor:pointer; display:flex; align-items:center; gap:12px; transition:all .2s; }
+  .pay-opt:hover, .pay-opt.selected { border-color:var(--orange); background:#FFF8F4; }
+  .pay-opt input { width:16px; height:16px; accent-color:var(--orange); margin:0; }
+  .pay-opt .label { font-weight:600; font-size:.9rem; }
+  .pay-opt .sub { font-size:.75rem; color:var(--gray); }
+  /* ORDER REVIEW */
+  .order-review { background:#fff; border-radius:14px; border:1px solid #e8e4de; padding:24px; position:sticky; top:80px; }
+  .order-review h3 { font-family:'Syne',sans-serif; font-size:1rem; font-weight:800; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid #eee; }
+  .review-item { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #f0ece5; }
+  .review-item .em { font-size:1.8rem; background:var(--cream); padding:6px; border-radius:6px; }
+  .review-item .name { font-size:.85rem; font-weight:600; flex:1; }
+  .review-item .qty { font-size:.78rem; color:var(--gray); }
+  .review-item .sub { font-weight:700; font-size:.88rem; white-space:nowrap; }
+  .summary-row { display:flex; justify-content:space-between; font-size:.9rem; margin-bottom:8px; }
+  .summary-row.total { font-weight:800; font-size:1.1rem; border-top:1px solid #eee; padding-top:12px; margin-top:4px; }
+  .place-btn { width:100%; background:var(--orange); color:#fff; border:none; padding:15px; border-radius:10px; font-family:inherit; font-size:1rem; font-weight:700; cursor:pointer; margin-top:18px; transition:background .2s; }
+  .place-btn:hover { background:var(--orange2); }
+  .place-btn:disabled { background:#ccc; cursor:not-allowed; }
+  @media(max-width:768px){ .checkout-wrap{grid-template-columns:1fr} .order-review{position:static} .form-grid{grid-template-columns:1fr} .payment-options{grid-template-columns:1fr} }
+</style>
+{% endblock %}
+{% block content %}
+<div class="checkout-wrap">
+  <div>
+    <h2>🏗️ Checkout</h2>
+
+    <!-- DELIVERY ADDRESS -->
+    <div class="section-card">
+      <h3>📍 Delivery Address</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="name" placeholder="Name on delivery" value="{{ user.name if user else '' }}" required /></div>
+        <div class="form-group"><label>Phone Number *</label><input type="tel" id="phone" placeholder="10-digit mobile" value="{{ user.phone if user else '' }}" required /></div>
+        <div class="form-group full"><label>Delivery Address / Site Address *</label><textarea id="address" placeholder="House/Plot/Site number, Street, Area, Landmark">{{ user.address if user else '' }}</textarea></div>
+        <div class="form-group"><label>City</label><input type="text" id="city" placeholder="City" /></div>
+        <div class="form-group"><label>PIN Code</label><input type="text" id="pin" placeholder="6-digit PIN" maxlength="6" /></div>
+        <div class="form-group full"><label>Delivery Notes (optional)</label><input type="text" id="notes" placeholder="e.g. Deliver to ground floor, building under construction" /></div>
+      </div>
+    </div>
+
+    <!-- PAYMENT -->
+    <div class="section-card">
+      <h3>💳 Payment Method</h3>
+      <div class="payment-options">
+        <div class="pay-opt selected" id="pay-cod" onclick="selectPay('COD','pay-cod')">
+          <input type="radio" name="payment" value="COD" checked />
+          <div><div class="label">💵 Cash on Delivery</div><div class="sub">Pay when materials arrive</div></div>
+        </div>
+        <div class="pay-opt" id="pay-upi" onclick="selectPay('UPI','pay-upi')">
+          <input type="radio" name="payment" value="UPI" />
+          <div><div class="label">📱 UPI / QR Code</div><div class="sub">Google Pay, PhonePe, Paytm</div></div>
+        </div>
+        <div class="pay-opt" id="pay-netbank" onclick="selectPay('NetBanking','pay-netbank')">
+          <input type="radio" name="payment" value="NetBanking" />
+          <div><div class="label">🏦 Net Banking</div><div class="sub">All major banks supported</div></div>
+        </div>
+        <div class="pay-opt" id="pay-card" onclick="selectPay('Card','pay-card')">
+          <input type="radio" name="payment" value="Card" />
+          <div><div class="label">💳 Credit / Debit Card</div><div class="sub">Visa, Mastercard, RuPay</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GST -->
+    <div class="section-card">
+      <h3>🧾 GST Details (optional)</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>GST Number</label><input type="text" id="gst" placeholder="e.g. 29ABCDE1234F1Z5" maxlength="15" /></div>
+        <div class="form-group"><label>Company Name</label><input type="text" id="company" placeholder="Your company / firm name" /></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER REVIEW -->
+  <div class="order-review">
+    <h3>📦 Order Review</h3>
+    {% for item in items %}
+    <div class="review-item">
+      <div class="em">{{ item.img }}</div>
+      <div class="name">{{ item.name }}</div>
+      <div class="qty">×{{ item.qty }}</div>
+      <div class="sub">₹{{ '{:,.0f}'.format(item.subtotal) }}</div>
+    </div>
+    {% endfor %}
+    <div style="margin-top:16px">
+      <div class="summary-row"><span>Subtotal</span><span>₹{{ '{:,.0f}'.format(total) }}</span></div>
+      <div class="summary-row"><span>Delivery</span><span style="color:var(--green)">{% if total >= 10000 %}FREE{% else %}₹500{% endif %}</span></div>
+      <div class="summary-row total">
+        <span>Total Payable</span>
+        <span>₹{{ '{:,.0f}'.format(total + (0 if total >= 10000 else 500)) }}</span>
+      </div>
+    </div>
+    <div style="font-size:.78rem;color:var(--gray);margin-top:8px">🧾 GST invoice will be sent via email</div>
+    <button class="place-btn" id="place-btn" onclick="placeOrder()">✅ Place Order</button>
+    <div style="font-size:.75rem;color:var(--gray);text-align:center;margin-top:10px">By placing order you agree to our Terms & Conditions</div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+let selectedPayment = 'COD';
+function selectPay(val, id) {
+  selectedPayment = val;
+  document.querySelectorAll('.pay-opt').forEach(e => e.classList.remove('selected'));
+  document.getElementById(id).classList.add('selected');
+}
+async function placeOrder() {
+  const name    = document.getElementById('name').value.trim();
+  const phone   = document.getElementById('phone').value.trim();
+  const address = document.getElementById('address').value.trim();
+  if (!name || !phone || !address) { showToast('Please fill in name, phone and address', 'error'); return; }
+  if (phone.length < 10) { showToast('Enter a valid 10-digit phone number', 'error'); return; }
+  const btn = document.getElementById('place-btn');
+  btn.disabled = true; btn.textContent = 'Placing Order...';
+  const res  = await fetch('/order/place', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name,phone,address,payment:selectedPayment}) });
+  const data = await res.json();
+  if (data.success) {
+    location.href = '/order/success';
+  } else {
+    btn.disabled = false; btn.textContent = '✅ Place Order';
+    showToast(data.message, 'error');
+  }
+}
+</script>
+{% endblock %}
